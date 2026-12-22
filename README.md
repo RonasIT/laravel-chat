@@ -93,14 +93,7 @@ All endpoints are using the current auth user context, so it critical to always 
 
 Pass `with[]=reactions.user` to `GET /messages` to get the `reactions` list of every message with the users who reacted.
 
-Reactions are stored in the `message_reactions` table. Without it the reaction endpoint and `with[]=reactions.user` fail. A new installation gets the table with the other published migrations. When upgrading the package, copy only the new migration under the current date and run it:
-
-```sh
-cp vendor/ronasit/laravel-chat/migrations/2026_12_22_000000_create_message_reactions_table.php "database/migrations/$(date +%Y_%m_%d_%H%M%S)_create_message_reactions_table.php"
-php artisan migrate
-```
-
-Do not run `vendor:publish` again for this: by default Laravel publishes migrations under new dates, so the chat migrations you already have would be duplicated and `migrate` would fail.
+Reactions are stored in the `message_reactions` table. Without it the reaction endpoint and `with[]=reactions.user` fail. A new installation gets the table with the other published migrations.
 
 ## Broadcast Events
 

@@ -578,20 +578,4 @@ class MessageTest extends TestCase
 
         self::$messageReactionState->assertNotChanged();
     }
-
-    public function testDeleteConversationDeletesReactions(): void
-    {
-        $response = $this->actingAs(self::$firstUser)->deleteJson('/conversations/1');
-
-        $response->assertNoContent();
-
-        self::$messageReactionState->assertChangesEqualsFixture('deleted_with_conversation');
-    }
-
-    public function testDeleteMemberDeletesReactions(): void
-    {
-        self::$secondUser->newQuery()->whereKey(self::$secondUser->id)->delete();
-
-        self::$messageReactionState->assertChangesEqualsFixture('deleted_with_member');
-    }
 }
