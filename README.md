@@ -93,8 +93,6 @@ All endpoints are using the current auth user context, so it critical to always 
 
 Pass `with[]=reactions.user` to `GET /messages` to get the `reactions` list of every message with the users who reacted.
 
-Reactions are stored in the `message_reactions` table. Without it the reaction endpoint and `with[]=reactions.user` fail. A new installation gets the table with the other published migrations.
-
 ## Broadcast Events
 
 The package uses Laravel's broadcasting system to notify conversation members in real time. All events are delivered over private channels named `chat.{userId}`, where `{userId}` is the ID of the recipient.
