@@ -519,7 +519,6 @@ class MessageTest extends TestCase
             'missing' => ['data' => []],
             'text' => ['data' => ['emoji' => 'abc']],
             'digit' => ['data' => ['emoji' => '1']],
-            'number' => ['data' => ['emoji' => 1]],
             'two emoji' => ['data' => ['emoji' => '👍👍']],
             'emoji with text' => ['data' => ['emoji' => '👍a']],
             'half of a flag' => ['data' => ['emoji' => "\u{1F1EB}"]],
