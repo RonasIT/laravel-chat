@@ -61,6 +61,13 @@ class Message extends Model implements MessageModelContract
             ->orderBy('id');
     }
 
+    public function reactions(): HasMany
+    {
+        return $this
+            ->hasMany(MessageReaction::class, 'message_id')
+            ->orderBy('id');
+    }
+
     protected static function booted(): void
     {
         static::addGlobalScope('with_is_read', fn (Builder $query) => $query->withIsRead());

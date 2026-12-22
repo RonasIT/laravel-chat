@@ -14,4 +14,5 @@ enum ChatRouteActionEnum: string
     case MessagesRead = 'messages_read';
     case MessagePin = 'message_pin';
     case MessageUnpin = 'message_unpin';
+    case MessageReact = 'message_react';
 }

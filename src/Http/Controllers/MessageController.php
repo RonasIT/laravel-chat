@@ -6,6 +6,7 @@ use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use RonasIT\Chat\Contracts\Requests\CreateMessageRequestContract;
 use RonasIT\Chat\Contracts\Requests\PinMessageRequestContract;
+use RonasIT\Chat\Contracts\Requests\ReactMessageRequestContract;
 use RonasIT\Chat\Contracts\Requests\ReadMessagesRequestContract;
 use RonasIT\Chat\Contracts\Requests\SearchMessagesRequestContract;
 use RonasIT\Chat\Contracts\Requests\UnpinMessageRequestContract;
@@ -47,6 +48,13 @@ class MessageController extends Controller
     public function unpin(UnpinMessageRequestContract $request, MessageServiceContract $service, int $id): Response
     {
         $service->unpin($id);
+
+        return response()->noContent();
+    }
+
+    public function react(ReactMessageRequestContract $request, MessageServiceContract $service, int $id): Response
+    {
+        $service->react($id, $request->validated('emoji'));
 
         return response()->noContent();
     }

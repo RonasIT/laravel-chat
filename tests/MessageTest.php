@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Notification;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RonasIT\Chat\Models\Conversation;
 use RonasIT\Chat\Models\Message;
+use RonasIT\Chat\Models\MessageReaction;
 use RonasIT\Chat\Models\ReadMessage;
 use RonasIT\Chat\Tests\Models\User;
 use RonasIT\Chat\Tests\Support\ModelTestState;
@@ -22,6 +23,7 @@ class MessageTest extends TestCase
     protected static TableTestState $conversationMemberState;
     protected static ModelTestState $readMessageState;
     protected static TableTestState $pinnedMessageState;
+    protected static ModelTestState $messageReactionState;
 
     public function setUp(): void
     {
@@ -36,6 +38,7 @@ class MessageTest extends TestCase
         self::$conversationMemberState = new TableTestState('conversation_member');
         self::$readMessageState = new ModelTestState(ReadMessage::class);
         self::$pinnedMessageState = new TableTestState('pinned_messages');
+        self::$messageReactionState = new ModelTestState(MessageReaction::class);
     }
 
     public function testCreateInExistsConversation(): void
@@ -215,6 +218,12 @@ class MessageTest extends TestCase
                     'with_conversation_identity' => true,
                 ],
                 'fixture' => 'search_with_conversation_cover_and_identity',
+            ],
+            [
+                'filter' => [
+                    'with' => ['reactions.user'],
+                ],
+                'fixture' => 'search_with_reactions',
             ],
         ];
     }
@@ -437,5 +446,153 @@ class MessageTest extends TestCase
         $response->assertJson(['message' => 'Unauthenticated.']);
 
         self::$pinnedMessageState->assertNotChanged();
+    }
+
+    public function testReact(): void
+    {
+        $response = $this->actingAs(self::$secondUser)->postJson('/messages/7/reaction', ['emoji' => '👍']);
+
+        $response->assertNoContent();
+
+        self::$messageReactionState->assertChangesEqualsFixture('created');
+        self::$readMessageState->assertNotChanged();
+        self::$conversationState->assertNotChanged();
+
+        Notification::assertNothingSent();
+    }
+
+    public function testReactToOwnMessage(): void
+    {
+        $response = $this->actingAs(self::$firstUser)->postJson('/messages/2/reaction', ['emoji' => '👍']);
+
+        $response->assertNoContent();
+
+        self::$messageReactionState->assertChangesEqualsFixture('created_by_sender');
+    }
+
+    public function testReactReplacesPreviousReaction(): void
+    {
+        $response = $this->actingAs(self::$secondUser)->postJson('/messages/1/reaction', ['emoji' => '🎉']);
+
+        $response->assertNoContent();
+
+        self::$messageReactionState->assertChangesEqualsFixture('replaced');
+    }
+
+    public function testReactWithSameEmoji(): void
+    {
+        $response = $this->actingAs(self::$secondUser)->postJson('/messages/1/reaction', ['emoji' => '👍']);
+
+        $response->assertNoContent();
+
+        self::$messageReactionState->assertChangesEqualsFixture('repeated');
+    }
+
+    public static function getSingleEmojis(): array
+    {
+        return [
+            'variation selector' => ['emoji' => "\u{2764}\u{FE0F}"],
+            'skin tone' => ['emoji' => "\u{1F44D}\u{1F3FD}"],
+            'zwj family' => ['emoji' => "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}\u{200D}\u{1F466}"],
+            'flag' => ['emoji' => "\u{1F1EB}\u{1F1F7}"],
+            'keycap' => ['emoji' => "1\u{FE0F}\u{20E3}"],
+        ];
+    }
+
+    #[DataProvider('getSingleEmojis')]
+    public function testReactWithCompositeEmoji(string $emoji): void
+    {
+        $response = $this->actingAs(self::$firstUser)->postJson('/messages/2/reaction', ['emoji' => $emoji]);
+
+        $response->assertNoContent();
+
+        $this->assertDatabaseHas('message_reactions', [
+            'message_id' => 2,
+            'member_id' => 1,
+            'emoji' => $emoji,
+        ]);
+    }
+
+    public static function getInvalidReactions(): array
+    {
+        return [
+            'missing' => ['data' => []],
+            'text' => ['data' => ['emoji' => 'abc']],
+            'digit' => ['data' => ['emoji' => '1']],
+            'number' => ['data' => ['emoji' => 1]],
+            'two emoji' => ['data' => ['emoji' => '👍👍']],
+            'emoji with text' => ['data' => ['emoji' => '👍a']],
+            'half of a flag' => ['data' => ['emoji' => "\u{1F1EB}"]],
+        ];
+    }
+
+    #[DataProvider('getInvalidReactions')]
+    public function testReactWithInvalidEmoji(array $data): void
+    {
+        $response = $this->actingAs(self::$firstUser)->postJson('/messages/2/reaction', $data);
+
+        $response->assertUnprocessable();
+
+        $response->assertJsonValidationErrorFor('emoji');
+
+        self::$messageReactionState->assertNotChanged();
+    }
+
+    public function testReactAsNonMember(): void
+    {
+        $response = $this->actingAs(self::$someAuthUser)->postJson('/messages/1/reaction', ['emoji' => '👍']);
+
+        $response->assertForbidden();
+
+        $response->assertJson(['message' => 'This action is unauthorized.']);
+
+        self::$messageReactionState->assertNotChanged();
+    }
+
+    public function testReactNotFound(): void
+    {
+        $response = $this->actingAs(self::$firstUser)->postJson('/messages/0/reaction', ['emoji' => '👍']);
+
+        $response->assertNotFound();
+
+        $response->assertJson(['message' => 'Message does not exist']);
+
+        self::$messageReactionState->assertNotChanged();
+    }
+
+    public function testReactWithInvalidId(): void
+    {
+        $response = $this->actingAs(self::$firstUser)->postJson('/messages/abc/reaction', ['emoji' => '👍']);
+
+        $response->assertNotFound();
+
+        self::$messageReactionState->assertNotChanged();
+    }
+
+    public function testReactNoAuth(): void
+    {
+        $response = $this->postJson('/messages/1/reaction', ['emoji' => '👍']);
+
+        $response->assertUnauthorized();
+
+        $response->assertJson(['message' => 'Unauthenticated.']);
+
+        self::$messageReactionState->assertNotChanged();
+    }
+
+    public function testDeleteConversationDeletesReactions(): void
+    {
+        $response = $this->actingAs(self::$firstUser)->deleteJson('/conversations/1');
+
+        $response->assertNoContent();
+
+        self::$messageReactionState->assertChangesEqualsFixture('deleted_with_conversation');
+    }
+
+    public function testDeleteMemberDeletesReactions(): void
+    {
+        self::$secondUser->newQuery()->whereKey(self::$secondUser->id)->delete();
+
+        self::$messageReactionState->assertChangesEqualsFixture('deleted_with_member');
     }
 }

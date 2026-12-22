@@ -15,4 +15,5 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('messages/{id}/read-to', [MessageController::class, 'readUpTo'])->whereNumber('id');
     Route::post('messages/{id}/pin', [MessageController::class, 'pin'])->whereNumber('id');
     Route::post('messages/{id}/unpin', [MessageController::class, 'unpin'])->whereNumber('id');
+    Route::post('messages/{id}/reaction', [MessageController::class, 'react'])->whereNumber('id');
 });

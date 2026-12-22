@@ -31,6 +31,7 @@ class SearchMessagesRequest extends BaseRequest implements SearchMessagesRequest
             'conversation.cover',
             'sender',
             'attachment',
+            'reactions.user',
         ]);
     }
 }

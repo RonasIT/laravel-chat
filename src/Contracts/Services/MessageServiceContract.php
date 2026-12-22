@@ -17,5 +17,7 @@ interface MessageServiceContract
 
     public function unpin(int $id): void;
 
+    public function react(int $id, string $emoji): void;
+
     public function withConversationIdentity(int $memberId): static;
 }

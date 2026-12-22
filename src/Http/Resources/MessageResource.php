@@ -20,6 +20,7 @@ class MessageResource extends BaseResource implements MessageResourceContract
             'conversation' => ConversationResource::make($this->whenLoaded('conversation')),
             'sender' => $this->whenLoaded('sender'),
             'attachment' => MediaResource::make($this->whenLoaded('attachment')),
+            'reactions' => MessageReactionResource::collection($this->whenLoaded('reactions')),
         ];
     }
 }

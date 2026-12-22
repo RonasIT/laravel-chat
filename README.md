@@ -89,6 +89,11 @@ All endpoints are using the current auth user context, so it critical to always 
 | `POST` | `/messages/{id}/read-to` | Mark all messages in the target message's conversation as read up to the specified message ID. |
 | `POST` | `/messages/{id}/pin` | Pin a message to its conversation. |
 | `POST` | `/messages/{id}/unpin` | Unpin a message from its conversation. |
+| `POST` | `/messages/{id}/reaction` | Set the current user's reaction to a message. The `emoji` field must contain exactly one emoji; a new emoji replaces the previous one. |
+
+Pass `with[]=reactions.user` to `GET /messages` to get the `reactions` list of every message with the users who reacted.
+
+Reactions are stored in the `message_reactions` table. When upgrading the package, publish and run its new migration, otherwise the reaction endpoint and `with[]=reactions.user` will fail.
 
 ## Broadcast Events
 

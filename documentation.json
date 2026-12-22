@@ -530,7 +530,7 @@
 					{
 						"in": "query",
 						"name": "with.*",
-						"description": "string, required, in:conversation,sender,attachment",
+						"description": "string, required, in:conversation,conversation.cover,sender,attachment,reactions.user",
 						"required": true,
 						"schema": {"type": "string"}
 					}
@@ -739,6 +739,93 @@
 				"summary": "unpin message"
 			}
 		},
+		"\/messages\/{id}\/reaction": {
+			"post": {
+				"tags": ["messages"],
+				"consumes": ["application\/json"],
+				"produces": ["text\/plain", "application\/json"],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"description": "",
+						"required": true,
+						"schema": {"type": "string"}
+					}
+				],
+				"responses": {
+					"204": {
+						"description": "Operation successfully done"
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application\/json": {
+								"schema": {
+									"type": "object",
+									"$ref": "#\/components\/schemas\/forbiddenResponseObject"
+								},
+								"example": {"message": "This action is unauthorized."}
+							}
+						}
+					},
+					"404": {
+						"description": "This entity not found",
+						"content": {
+							"application\/json": {
+								"schema": {
+									"type": "object",
+									"$ref": "#\/components\/schemas\/notFoundResponseObject"
+								},
+								"example": {"message": "Message does not exist"}
+							}
+						}
+					},
+					"422": {
+						"description": "Unprocessable Entity",
+						"content": {
+							"application\/json": {
+								"schema": {
+									"type": "object",
+									"$ref": "#\/components\/schemas\/unprocessableEntityResponseObject"
+								},
+								"example": {
+									"message": "The emoji field is required.",
+									"errors": {
+										"emoji": ["The emoji field is required."]
+									}
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application\/json": {
+								"schema": {
+									"type": "object",
+									"$ref": "#\/components\/schemas\/unauthorizedResponseObject"
+								},
+								"example": {"message": "Unauthenticated."}
+							}
+						}
+					}
+				},
+				"security": [],
+				"description": "",
+				"deprecated": false,
+				"summary": "set message reaction",
+				"requestBody": {
+					"content": {
+						"application\/json": {
+							"schema": {"$ref": "#\/components\/schemas\/messagesReactionObject"}
+						}
+					},
+					"description": "",
+					"required": true
+				}
+			}
+		},
 		"\/messages\/{id}\/read-to": {
 			"post": {
 				"tags": ["messages"],
@@ -813,6 +900,13 @@
 				"type": "object",
 				"properties": {
 					"message": {"type": "string"}
+				}
+			},
+			"unprocessableEntityResponseObject": {
+				"type": "object",
+				"properties": {
+					"message": {"type": "string"},
+					"errors": {"type": "object"}
 				}
 			},
 			"getUsersConversation200ResponseObject": {
@@ -920,7 +1014,24 @@
 								"is_read": {"type": "boolean"},
 								"attachment_id": {"type": ["integer", "null"]},
 								"created_at": {"type": "string"},
-								"updated_at": {"type": "string"}
+								"updated_at": {"type": "string"},
+								"reactions": {
+									"type": "array",
+									"description": "Present only when reactions.user is passed in the with parameter",
+									"items": {
+										"type": "object",
+										"properties": {
+											"emoji": {"type": "string"},
+											"user": {
+												"type": "object",
+												"description": "Fields depend on the configured user model",
+												"properties": {
+													"id": {"type": "integer"}
+												}
+											}
+										}
+									}
+								}
 							}
 						}
 					},
@@ -946,6 +1057,18 @@
 					"to": {"type": "integer"},
 					"total": {"type": "integer"}
 				}
+			},
+			"messagesReactionObject": {
+				"type": "object",
+				"properties": {
+					"emoji": {
+						"type": "string",
+						"maxLength": 32,
+						"description": "Exactly one emoji",
+						"example": "👍"
+					}
+				},
+				"required": ["emoji"]
 			},
 			"messagesObject": {
 				"type": "object",
