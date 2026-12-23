@@ -24,6 +24,7 @@ return new class extends Migration
                 ->cascadeOnDelete();
             $table->string('emoji');
             $table->unique(['message_id', 'member_id']);
+            $table->index('member_id');
             $table->timestamps();
         });
     }
