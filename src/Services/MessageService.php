@@ -96,6 +96,14 @@ class MessageService extends EntityService implements MessageServiceContract
         $this->messageReactionService->set($id, Auth::id(), $emoji);
     }
 
+    public function unreact(int $id): void
+    {
+        $this->messageReactionService->delete([
+            'message_id' => $id,
+            'member_id' => Auth::id(),
+        ]);
+    }
+
     public function read(int $toID): void
     {
         $lastReadMessage = $this->find($toID);

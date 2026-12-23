@@ -10,6 +10,7 @@ use RonasIT\Chat\Contracts\Requests\ReactMessageRequestContract;
 use RonasIT\Chat\Contracts\Requests\ReadMessagesRequestContract;
 use RonasIT\Chat\Contracts\Requests\SearchMessagesRequestContract;
 use RonasIT\Chat\Contracts\Requests\UnpinMessageRequestContract;
+use RonasIT\Chat\Contracts\Requests\UnreactMessageRequestContract;
 use RonasIT\Chat\Contracts\Resources\MessageResourceContract;
 use RonasIT\Chat\Contracts\Services\MessageServiceContract;
 use RonasIT\Chat\Http\Actions\Message\SearchAction;
@@ -55,6 +56,13 @@ class MessageController extends Controller
     public function react(ReactMessageRequestContract $request, MessageServiceContract $service, int $id): Response
     {
         $service->react($id, $request->validated('emoji'));
+
+        return response()->noContent();
+    }
+
+    public function unreact(UnreactMessageRequestContract $request, MessageServiceContract $service, int $id): Response
+    {
+        $service->unreact($id);
 
         return response()->noContent();
     }

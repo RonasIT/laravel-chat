@@ -90,6 +90,7 @@ All endpoints are using the current auth user context, so it critical to always 
 | `POST` | `/messages/{id}/pin` | Pin a message to its conversation. |
 | `POST` | `/messages/{id}/unpin` | Unpin a message from its conversation. |
 | `POST` | `/messages/{id}/reaction` | Set the current user's reaction to a message. The `emoji` field must contain exactly one emoji; a new emoji replaces the previous one. |
+| `DELETE` | `/messages/{id}/reaction` | Remove the current user's reaction from a message. Returns `409` when the user has not reacted to it. |
 
 Pass `with[]=reactions.user` to `GET /messages` to get the `reactions` list of every message with the users who reacted.
 
