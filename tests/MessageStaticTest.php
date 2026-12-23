@@ -617,4 +617,54 @@ class MessageStaticTest extends TestCase
 
         self::$messageReactionState->assertChangesEqualsFixture('created');
     }
+
+    #[RegisterChatRoutes(ChatRouteActionEnum::MessageUnreact)]
+    public function testEverythingDisabledExceptUnreact(): void
+    {
+        $responseSearch = $this->actingAs(self::$secondUser)->getJson('/conversations');
+        $responseGet = $this->actingAs(self::$secondUser)->getJson('/conversations/1');
+        $responseDelete = $this->actingAs(self::$secondUser)->deleteJson('/conversations/1');
+        $responseGetByUser = $this->actingAs(self::$secondUser)->getJson('/users/1/conversation');
+        $responseSearchMessages = $this->actingAs(self::$secondUser)->getJson('/messages');
+        $responseCreate = $this->actingAs(self::$secondUser)->postJson('/messages');
+        $responseRead = $this->actingAs(self::$secondUser)->postJson('/messages/1/read-to');
+        $responsePin = $this->actingAs(self::$secondUser)->postJson('/messages/1/pin');
+        $responseUnpin = $this->actingAs(self::$secondUser)->postJson('/messages/1/unpin');
+        $responseReact = $this->actingAs(self::$secondUser)->postJson('/messages/1/reaction', ['emoji' => '👍']);
+        $responseUnreact = $this->actingAs(self::$secondUser)->deleteJson('/messages/1/reaction');
+
+        $responseUnreact->assertNoContent();
+
+        $responseReact->assertMethodNotAllowed();
+
+        $responseSearch->assertNotFound();
+        $responseGet->assertNotFound();
+        $responseDelete->assertNotFound();
+        $responseGetByUser->assertNotFound();
+        $responseSearchMessages->assertNotFound();
+        $responseCreate->assertNotFound();
+        $responseRead->assertNotFound();
+        $responsePin->assertNotFound();
+        $responseUnpin->assertNotFound();
+    }
+
+    #[RegisterChatRoutes(ChatRouteActionEnum::ConversationsSearch)]
+    public function testUnreactEndpointDisabled(): void
+    {
+        $response = $this->actingAs(self::$secondUser)->deleteJson('/messages/1/reaction');
+
+        $response->assertNotFound();
+
+        self::$messageReactionState->assertNotChanged();
+    }
+
+    #[RegisterChatRoutes]
+    public function testUnreactWithAllRoutesRegistered(): void
+    {
+        $response = $this->actingAs(self::$secondUser)->deleteJson('/messages/1/reaction');
+
+        $response->assertNoContent();
+
+        self::$messageReactionState->assertChangesEqualsFixture('removed');
+    }
 }
