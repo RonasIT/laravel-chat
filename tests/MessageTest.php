@@ -519,6 +519,21 @@ class MessageTest extends TestCase
         );
     }
 
+    public function testMessageUpdatedNotificationQueuedByPreviousVersion(): void
+    {
+        // Serialized by version 0.4.1, which has no reactedMemberId property
+        $notification = unserialize(
+            'O:53:"RonasIT\Chat\Notifications\MessageUpdatedNotification":3:{'
+            . "s:12:\"\0*\0messageId\";i:1;s:14:\"\0*\0recipientId\";i:2;s:11:\"afterCommit\";b:1;}",
+        );
+
+        $data = $notification->toBroadcast()->data['data'];
+
+        $this->assertEquals(1, $data['id']);
+        $this->assertArrayHasKey('reaction_update', $data);
+        $this->assertNull($data['reaction_update']);
+    }
+
     public static function getSingleEmojis(): array
     {
         return [
