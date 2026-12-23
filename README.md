@@ -196,10 +196,12 @@ This event is triggered when:
 
 #### `message.updated`
 
-Sent to **all conversation members** when the read status of one or more messages changes.
+Sent to **all conversation members** when the read status or the reactions of a message change.
 
 This event is triggered when:
 - A user marks messages as read via `POST /messages/{id}/read-to`.
+- A user sets or replaces their reaction via `POST /messages/{id}/reaction`.
+- A user removes their reaction via `DELETE /messages/{id}/reaction`.
 
 **Payload:**
 
@@ -211,9 +213,17 @@ This event is triggered when:
     "is_read": true,
     "created_at": "2024-01-01T00:00:00.000000Z",
     "updated_at": "2024-01-01T00:00:00.000000Z",
-    "sender": { /* UserResource */ }
+    "sender": { /* UserResource */ },
+    "reactions": [
+        {
+            "emoji": "👍",
+            "user": { /* UserResource */ }
+        }
+    ]
 }
 ```
+
+The `reactions` field is always present and holds the full current list of the message reactions, or an empty array when there are none.
 
 ## Contributing
 

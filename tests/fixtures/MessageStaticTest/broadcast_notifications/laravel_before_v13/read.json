@@ -35,7 +35,8 @@
                             "first_name": "Alien",
                             "last_name": null,
                             "avatar_id": null
-                        }
+                        },
+                        "reactions": []
                     }
                 },
                 "broadcast_as": "message.updated"
@@ -87,7 +88,8 @@
                             "first_name": "Alien",
                             "last_name": null,
                             "avatar_id": null
-                        }
+                        },
+                        "reactions": []
                     }
                 },
                 "broadcast_as": "message.updated"

@@ -19,6 +19,7 @@ class MessageResource extends BroadcastResource
             'created_at' => $this->resource->created_at,
             'updated_at' => $this->resource->updated_at,
             'sender' => $this->whenLoaded('sender'),
+            'reactions' => new MessageReactionsCollectionResource($this->whenLoaded('reactions')),
         ];
     }
 }

@@ -458,7 +458,7 @@ class MessageTest extends TestCase
         self::$readMessageState->assertNotChanged();
         self::$conversationState->assertNotChanged();
 
-        Notification::assertNothingSent();
+        $this->assertBroadcastNotificationSent('react');
     }
 
     public function testReactToOwnMessage(): void
@@ -589,7 +589,7 @@ class MessageTest extends TestCase
         self::$readMessageState->assertNotChanged();
         self::$conversationState->assertNotChanged();
 
-        Notification::assertNothingSent();
+        $this->assertBroadcastNotificationSent('unreact');
     }
 
     public function testUnreactNotReacted(): void
