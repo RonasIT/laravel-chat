@@ -14,7 +14,7 @@ class MessageUpdatedNotification extends BaseMessageNotification implements Mess
     public function __construct(
         int $messageId,
         int $recipientId,
-        protected readonly ?int $reactedMemberId = null,
+        protected ?int $reactedMemberId = null,
     ) {
         parent::__construct($messageId, $recipientId);
     }

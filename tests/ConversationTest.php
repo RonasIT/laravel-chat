@@ -2,8 +2,10 @@
 
 namespace RonasIT\Chat\Tests;
 
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Support\Facades\Config;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RonasIT\Chat\Contracts\Notifications\ConversationDeletedNotificationContract;
 use RonasIT\Chat\Models\Conversation;
 use RonasIT\Chat\Models\MessageReaction;
 use RonasIT\Chat\Tests\Models\User;
@@ -292,6 +294,17 @@ class ConversationTest extends TestCase
         $response->assertJson(['message' => 'This action is unauthorized.']);
 
         self::$conversationState->assertNotChanged();
+    }
+
+    public function testDeletedNotificationRestoredFromQueue(): void
+    {
+        $notification = unserialize(serialize(app(ConversationDeletedNotificationContract::class, [
+            'conversationId' => 1,
+            'recipientId' => 2,
+        ])));
+
+        $this->assertEquals(['data' => ['id' => 1]], $notification->toBroadcast()->data);
+        $this->assertEquals([new PrivateChannel('chat.2')], $notification->broadcastOn());
     }
 
     public static function getSearchFilters(): array
