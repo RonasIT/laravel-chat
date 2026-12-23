@@ -16,4 +16,5 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('messages/{id}/pin', [MessageController::class, 'pin'])->whereNumber('id');
     Route::post('messages/{id}/unpin', [MessageController::class, 'unpin'])->whereNumber('id');
     Route::post('messages/{id}/reaction', [MessageController::class, 'react'])->whereNumber('id');
+    Route::delete('messages/{id}/reaction', [MessageController::class, 'unreact'])->whereNumber('id');
 });

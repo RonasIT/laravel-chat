@@ -28,6 +28,7 @@ class ChatRouter
                 'message_pin' => true,
                 'message_unpin' => true,
                 'message_react' => true,
+                'message_unreact' => true,
             ];
 
             if (!empty($options)) {
@@ -50,6 +51,7 @@ class ChatRouter
                 when($defaultOptions['message_pin'], fn () => $this->post('messages/{id}/pin', 'pin')->whereNumber('id')->name('messages.pin'));
                 when($defaultOptions['message_unpin'], fn () => $this->post('messages/{id}/unpin', 'unpin')->whereNumber('id')->name('messages.unpin'));
                 when($defaultOptions['message_react'], fn () => $this->post('messages/{id}/reaction', 'react')->whereNumber('id')->name('messages.react'));
+                when($defaultOptions['message_unreact'], fn () => $this->delete('messages/{id}/reaction', 'unreact')->whereNumber('id')->name('messages.unreact'));
             });
         };
     }

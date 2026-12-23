@@ -578,4 +578,70 @@ class MessageTest extends TestCase
 
         self::$messageReactionState->assertNotChanged();
     }
+
+    public function testUnreact(): void
+    {
+        $response = $this->actingAs(self::$secondUser)->deleteJson('/messages/1/reaction');
+
+        $response->assertNoContent();
+
+        self::$messageReactionState->assertChangesEqualsFixture('removed');
+        self::$readMessageState->assertNotChanged();
+        self::$conversationState->assertNotChanged();
+
+        Notification::assertNothingSent();
+    }
+
+    public function testUnreactNotReacted(): void
+    {
+        $response = $this->actingAs(self::$firstUser)->deleteJson('/messages/2/reaction');
+
+        $response->assertConflict();
+
+        $response->assertJson(['message' => 'You have not reacted to this message.']);
+
+        self::$messageReactionState->assertNotChanged();
+    }
+
+    public function testUnreactAsNonMember(): void
+    {
+        $response = $this->actingAs(self::$someAuthUser)->deleteJson('/messages/1/reaction');
+
+        $response->assertForbidden();
+
+        $response->assertJson(['message' => 'This action is unauthorized.']);
+
+        self::$messageReactionState->assertNotChanged();
+    }
+
+    public function testUnreactNotFound(): void
+    {
+        $response = $this->actingAs(self::$firstUser)->deleteJson('/messages/0/reaction');
+
+        $response->assertNotFound();
+
+        $response->assertJson(['message' => 'Message does not exist']);
+
+        self::$messageReactionState->assertNotChanged();
+    }
+
+    public function testUnreactWithInvalidId(): void
+    {
+        $response = $this->actingAs(self::$firstUser)->deleteJson('/messages/abc/reaction');
+
+        $response->assertNotFound();
+
+        self::$messageReactionState->assertNotChanged();
+    }
+
+    public function testUnreactNoAuth(): void
+    {
+        $response = $this->deleteJson('/messages/1/reaction');
+
+        $response->assertUnauthorized();
+
+        $response->assertJson(['message' => 'Unauthenticated.']);
+
+        self::$messageReactionState->assertNotChanged();
+    }
 }

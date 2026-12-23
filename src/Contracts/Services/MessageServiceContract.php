@@ -19,5 +19,7 @@ interface MessageServiceContract
 
     public function react(int $id, string $emoji): void;
 
+    public function unreact(int $id): void;
+
     public function withConversationIdentity(int $memberId): static;
 }
