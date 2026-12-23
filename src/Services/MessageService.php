@@ -94,6 +94,8 @@ class MessageService extends EntityService implements MessageServiceContract
     public function react(int $id, string $emoji): void
     {
         $this->messageReactionService->set($id, Auth::id(), $emoji);
+
+        $this->postUpdateHook($this->find($id));
     }
 
     public function unreact(int $id): void
@@ -102,6 +104,8 @@ class MessageService extends EntityService implements MessageServiceContract
             'message_id' => $id,
             'member_id' => Auth::id(),
         ]);
+
+        $this->postUpdateHook($this->find($id));
     }
 
     public function read(int $toID): void

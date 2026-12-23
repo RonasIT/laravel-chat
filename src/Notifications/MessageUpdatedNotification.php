@@ -13,7 +13,7 @@ class MessageUpdatedNotification extends BaseMessageNotification implements Mess
     public function toBroadcast(): BroadcastMessage
     {
         $message = app(MessageServiceContract::class)
-            ->with('sender')
+            ->with(['sender', 'reactions.user'])
             ->find($this->messageId);
 
         return new BroadcastMessage([
