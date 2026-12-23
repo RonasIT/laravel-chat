@@ -4,6 +4,7 @@
             "notification": {
                 "messageId": 7,
                 "recipientId": 2,
+                "reactedMemberId": null,
                 "connection": null,
                 "queue": null,
                 "messageGroup": null,
@@ -37,7 +38,7 @@
                             "last_name": null,
                             "avatar_id": null
                         },
-                        "reactions": []
+                        "reaction_update": null
                     }
                 },
                 "broadcast_as": "message.updated"
@@ -58,6 +59,7 @@
             "notification": {
                 "messageId": 7,
                 "recipientId": 3,
+                "reactedMemberId": null,
                 "connection": null,
                 "queue": null,
                 "messageGroup": null,
@@ -91,7 +93,7 @@
                             "last_name": null,
                             "avatar_id": null
                         },
-                        "reactions": []
+                        "reaction_update": null
                     }
                 },
                 "broadcast_as": "message.updated"

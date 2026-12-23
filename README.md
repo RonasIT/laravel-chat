@@ -214,16 +214,27 @@ This event is triggered when:
     "created_at": "2024-01-01T00:00:00.000000Z",
     "updated_at": "2024-01-01T00:00:00.000000Z",
     "sender": { /* UserResource */ },
-    "reactions": [
-        {
-            "emoji": "👍",
-            "user": { /* UserResource */ }
-        }
-    ]
+    "reaction_update": {
+        "user_id": 48,
+        "emoji": "👍"
+    }
 }
 ```
 
-The `reactions` field is always present and holds the full current list of the message reactions, or an empty array when there are none.
+The `reaction_update` field is always present and holds only the reaction that changed, so the payload size does not depend on the number of reactions:
+
+| Trigger | `reaction_update` |
+|---------|-------------------|
+| `POST /messages/{id}/reaction` | `{"user_id": 48, "emoji": "👍"}` |
+| `DELETE /messages/{id}/reaction` | `{"user_id": 48, "emoji": null}` |
+| `POST /messages/{id}/read-to` | `null` |
+
+- `user_id` is the ID of the member whose reaction changed.
+- `emoji` is the member's current reaction at the moment the event is sent, or `null` when there is none.
+
+On the client:
+- Merge the event into the message you hold instead of replacing the message: the event does not carry the other reactions. When `reaction_update` is `null`, keep the reactions as they are.
+- After a reconnect, reload the reactions with `GET /messages?with[]=reactions.user`: events sent while the client was offline are not delivered again.
 
 ## Contributing
 
