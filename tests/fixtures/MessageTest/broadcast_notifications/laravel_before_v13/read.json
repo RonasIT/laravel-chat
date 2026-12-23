@@ -4,7 +4,8 @@
             "notification": {
                 "messageId": 7,
                 "recipientId": 2,
-                "reactedMemberId": null,
+                "updatedReactionUserId": null,
+                "updatedReactionEmoji": null,
                 "connection": null,
                 "queue": null,
                 "messageGroup": null,
@@ -58,7 +59,8 @@
             "notification": {
                 "messageId": 7,
                 "recipientId": 3,
-                "reactedMemberId": null,
+                "updatedReactionUserId": null,
+                "updatedReactionEmoji": null,
                 "connection": null,
                 "queue": null,
                 "messageGroup": null,

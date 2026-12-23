@@ -230,7 +230,7 @@ The `reaction_update` field is always present and holds only the reaction that c
 | `POST /messages/{id}/read-to` | `null` |
 
 - `user_id` is the ID of the member whose reaction changed.
-- `emoji` is the member's current reaction at the moment the event is sent, or `null` when there is none.
+- `emoji` is the emoji the member has set, or `null` when the member has removed the reaction.
 
 On the client:
 - Merge the event into the message you hold instead of replacing the message: the event does not carry the other reactions. When `reaction_update` is `null`, keep the reactions as they are.

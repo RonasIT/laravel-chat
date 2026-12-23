@@ -494,7 +494,7 @@ class MessageTest extends TestCase
         $this->assertBroadcastNotificationSent('react_same');
     }
 
-    public function testReactEventHoldsCurrentReaction(): void
+    public function testReactionEventsHoldEmojiOfTheirRequests(): void
     {
         $this->actingAs(self::$secondUser)->postJson('/messages/7/reaction', ['emoji' => '👍'])->assertNoContent();
         $this->actingAs(self::$secondUser)->deleteJson('/messages/7/reaction')->assertNoContent();

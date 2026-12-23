@@ -7,14 +7,14 @@ use RonasIT\Chat\Contracts\Notifications\MessageUpdatedNotificationContract;
 use RonasIT\Chat\Contracts\Notifications\Resources\Broadcast\MessageResourceContract;
 use RonasIT\Chat\Contracts\Services\MessageServiceContract;
 use RonasIT\Chat\Enums\BroadcastNotificationTypeEnum;
-use RonasIT\Chat\Services\MessageReactionService;
 
 class MessageUpdatedNotification extends BaseMessageNotification implements MessageUpdatedNotificationContract
 {
     public function __construct(
         int $messageId,
         int $recipientId,
-        protected ?int $reactedMemberId = null,
+        protected ?int $updatedReactionUserId = null,
+        protected ?string $updatedReactionEmoji = null,
     ) {
         parent::__construct($messageId, $recipientId);
     }
@@ -40,18 +40,13 @@ class MessageUpdatedNotification extends BaseMessageNotification implements Mess
 
     protected function getReactionUpdate(): ?array
     {
-        if (!isset($this->reactedMemberId)) {
+        if (!isset($this->updatedReactionUserId)) {
             return null;
         }
 
-        $reaction = app(MessageReactionService::class)->first([
-            'message_id' => $this->messageId,
-            'member_id' => $this->reactedMemberId,
-        ]);
-
         return [
-            'user_id' => $this->reactedMemberId,
-            'emoji' => $reaction?->emoji,
+            'user_id' => $this->updatedReactionUserId,
+            'emoji' => $this->updatedReactionEmoji,
         ];
     }
 }

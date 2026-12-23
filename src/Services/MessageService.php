@@ -95,7 +95,7 @@ class MessageService extends EntityService implements MessageServiceContract
     {
         $this->messageReactionService->set($id, Auth::id(), $emoji);
 
-        $this->postReactionHook($id);
+        $this->postReactionHook($id, $emoji);
     }
 
     public function unreact(int $id): void
@@ -105,7 +105,7 @@ class MessageService extends EntityService implements MessageServiceContract
             'member_id' => Auth::id(),
         ]);
 
-        $this->postReactionHook($id);
+        $this->postReactionHook($id, null);
     }
 
     public function read(int $toID): void
@@ -155,7 +155,7 @@ class MessageService extends EntityService implements MessageServiceContract
         $this->sendUpdatedNotifications($message, $message->conversation->members);
     }
 
-    protected function postReactionHook(int $id): void
+    protected function postReactionHook(int $id, ?string $emoji): void
     {
         $message = $this
             ->with('conversation.members')
@@ -164,7 +164,8 @@ class MessageService extends EntityService implements MessageServiceContract
         $message->conversation->members->each(fn (Model $recipient) => $recipient->notify(app(MessageUpdatedNotificationContract::class, [
             'messageId' => $message->id,
             'recipientId' => $recipient->id,
-            'reactedMemberId' => Auth::id(),
+            'updatedReactionUserId' => Auth::id(),
+            'updatedReactionEmoji' => $emoji,
         ])));
     }
 

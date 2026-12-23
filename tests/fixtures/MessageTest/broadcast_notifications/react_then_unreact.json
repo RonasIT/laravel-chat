@@ -4,7 +4,8 @@
             "notification": {
                 "messageId": 7,
                 "recipientId": 2,
-                "reactedMemberId": 2,
+                "updatedReactionUserId": 2,
+                "updatedReactionEmoji": "👍",
                 "connection": null,
                 "queue": null,
                 "messageGroup": null,
@@ -40,7 +41,7 @@
                         },
                         "reaction_update": {
                             "user_id": 2,
-                            "emoji": null
+                            "emoji": "👍"
                         }
                     }
                 },
@@ -62,7 +63,8 @@
             "notification": {
                 "messageId": 7,
                 "recipientId": 2,
-                "reactedMemberId": 2,
+                "updatedReactionUserId": 2,
+                "updatedReactionEmoji": null,
                 "connection": null,
                 "queue": null,
                 "messageGroup": null,
@@ -120,7 +122,8 @@
             "notification": {
                 "messageId": 7,
                 "recipientId": 3,
-                "reactedMemberId": 2,
+                "updatedReactionUserId": 2,
+                "updatedReactionEmoji": "👍",
                 "connection": null,
                 "queue": null,
                 "messageGroup": null,
@@ -156,7 +159,7 @@
                         },
                         "reaction_update": {
                             "user_id": 2,
-                            "emoji": null
+                            "emoji": "👍"
                         }
                     }
                 },
@@ -178,7 +181,8 @@
             "notification": {
                 "messageId": 7,
                 "recipientId": 3,
-                "reactedMemberId": 2,
+                "updatedReactionUserId": 2,
+                "updatedReactionEmoji": null,
                 "connection": null,
                 "queue": null,
                 "messageGroup": null,
