@@ -267,6 +267,18 @@ class MessageTest extends TestCase
         $this->assertBroadcastNotificationSent('read');
     }
 
+    public function testReadMessageWithReactions(): void
+    {
+        $response = $this->actingAs(self::$secondUser)->postJson('/messages/1/read-to');
+
+        $response->assertNoContent();
+
+        self::$readMessageState->assertChangesEqualsFixture('read_with_reactions');
+        self::$messageReactionState->assertNotChanged();
+
+        $this->assertBroadcastNotificationSent('read_with_reactions');
+    }
+
     public function testReadAlreadyRead(): void
     {
         $response = $this->actingAs(self::$someAuthUser)->postJson('/messages/2/read-to');
@@ -477,6 +489,8 @@ class MessageTest extends TestCase
         $response->assertNoContent();
 
         self::$messageReactionState->assertChangesEqualsFixture('replaced');
+
+        $this->assertBroadcastNotificationSent('react_replace');
     }
 
     public function testReactWithSameEmoji(): void
@@ -486,6 +500,8 @@ class MessageTest extends TestCase
         $response->assertNoContent();
 
         self::$messageReactionState->assertChangesEqualsFixture('repeated');
+
+        $this->assertBroadcastNotificationSent('react_same');
     }
 
     public static function getSingleEmojis(): array
@@ -535,6 +551,8 @@ class MessageTest extends TestCase
         $response->assertJsonValidationErrorFor('emoji');
 
         self::$messageReactionState->assertNotChanged();
+
+        Notification::assertNothingSent();
     }
 
     public function testReactAsNonMember(): void
@@ -546,6 +564,8 @@ class MessageTest extends TestCase
         $response->assertJson(['message' => 'This action is unauthorized.']);
 
         self::$messageReactionState->assertNotChanged();
+
+        Notification::assertNothingSent();
     }
 
     public function testReactNotFound(): void
@@ -557,6 +577,8 @@ class MessageTest extends TestCase
         $response->assertJson(['message' => 'Message does not exist']);
 
         self::$messageReactionState->assertNotChanged();
+
+        Notification::assertNothingSent();
     }
 
     public function testReactWithInvalidId(): void
@@ -566,6 +588,8 @@ class MessageTest extends TestCase
         $response->assertNotFound();
 
         self::$messageReactionState->assertNotChanged();
+
+        Notification::assertNothingSent();
     }
 
     public function testReactNoAuth(): void
@@ -577,6 +601,8 @@ class MessageTest extends TestCase
         $response->assertJson(['message' => 'Unauthenticated.']);
 
         self::$messageReactionState->assertNotChanged();
+
+        Notification::assertNothingSent();
     }
 
     public function testUnreact(): void
@@ -592,6 +618,17 @@ class MessageTest extends TestCase
         $this->assertBroadcastNotificationSent('unreact');
     }
 
+    public function testUnreactOnlyReaction(): void
+    {
+        $response = $this->actingAs(self::$secondUser)->deleteJson('/messages/5/reaction');
+
+        $response->assertNoContent();
+
+        self::$messageReactionState->assertChangesEqualsFixture('removed_only');
+
+        $this->assertBroadcastNotificationSent('unreact_only');
+    }
+
     public function testUnreactNotReacted(): void
     {
         $response = $this->actingAs(self::$secondUser)->deleteJson('/messages/6/reaction');
@@ -601,6 +638,8 @@ class MessageTest extends TestCase
         $response->assertJson(['message' => 'You have not reacted to this message.']);
 
         self::$messageReactionState->assertNotChanged();
+
+        Notification::assertNothingSent();
     }
 
     public function testUnreactAsNonMember(): void
@@ -612,6 +651,8 @@ class MessageTest extends TestCase
         $response->assertJson(['message' => 'This action is unauthorized.']);
 
         self::$messageReactionState->assertNotChanged();
+
+        Notification::assertNothingSent();
     }
 
     public function testUnreactNotFound(): void
@@ -623,6 +664,8 @@ class MessageTest extends TestCase
         $response->assertJson(['message' => 'Message does not exist']);
 
         self::$messageReactionState->assertNotChanged();
+
+        Notification::assertNothingSent();
     }
 
     public function testUnreactWithInvalidId(): void
@@ -632,6 +675,8 @@ class MessageTest extends TestCase
         $response->assertNotFound();
 
         self::$messageReactionState->assertNotChanged();
+
+        Notification::assertNothingSent();
     }
 
     public function testUnreactNoAuth(): void
@@ -643,5 +688,7 @@ class MessageTest extends TestCase
         $response->assertJson(['message' => 'Unauthenticated.']);
 
         self::$messageReactionState->assertNotChanged();
+
+        Notification::assertNothingSent();
     }
 }
