@@ -594,7 +594,7 @@ class MessageTest extends TestCase
 
     public function testUnreactNotReacted(): void
     {
-        $response = $this->actingAs(self::$firstUser)->deleteJson('/messages/2/reaction');
+        $response = $this->actingAs(self::$secondUser)->deleteJson('/messages/6/reaction');
 
         $response->assertConflict();
 

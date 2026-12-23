@@ -48,4 +48,6 @@ INSERT INTO pinned_messages(id, conversation_id, message_id, created_at, updated
 
 INSERT INTO message_reactions(id, message_id, member_id, emoji, created_at, updated_at) VALUES
     (1, 1, 2, '👍', '2016-10-20 11:05:00', '2016-10-20 11:05:00'),
-    (2, 1, 1, '❤️', '2016-10-20 11:05:00', '2016-10-20 11:05:00');
+    (2, 1, 1, '❤️', '2016-10-20 11:05:00', '2016-10-20 11:05:00'),
+    (3, 5, 2, '👍', '2016-10-20 11:05:00', '2016-10-20 11:05:00'),
+    (4, 6, 3, '👍', '2016-10-20 11:05:00', '2016-10-20 11:05:00');
