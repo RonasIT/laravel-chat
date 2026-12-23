@@ -4,6 +4,8 @@
             "notification": {
                 "messageId": 1,
                 "recipientId": 1,
+                "updatedReactionUserId": 2,
+                "updatedReactionEmoji": "🎉",
                 "connection": null,
                 "queue": null,
                 "messageGroup": null,
@@ -36,28 +38,10 @@
                             "last_name": null,
                             "avatar_id": null
                         },
-                        "reactions": [
-                            {
-                                "emoji": "🎉",
-                                "user": {
-                                    "id": 2,
-                                    "email": "fidel.kutch@example.com",
-                                    "first_name": "Fidel",
-                                    "last_name": null,
-                                    "avatar_id": 3
-                                }
-                            },
-                            {
-                                "emoji": "❤️",
-                                "user": {
-                                    "id": 1,
-                                    "email": "anisio.tier@example.com",
-                                    "first_name": "Anisio",
-                                    "last_name": null,
-                                    "avatar_id": null
-                                }
-                            }
-                        ]
+                        "reaction_update": {
+                            "user_id": 2,
+                            "emoji": "🎉"
+                        }
                     }
                 },
                 "broadcast_as": "message.updated"
@@ -78,6 +62,8 @@
             "notification": {
                 "messageId": 1,
                 "recipientId": 2,
+                "updatedReactionUserId": 2,
+                "updatedReactionEmoji": "🎉",
                 "connection": null,
                 "queue": null,
                 "messageGroup": null,
@@ -110,28 +96,10 @@
                             "last_name": null,
                             "avatar_id": null
                         },
-                        "reactions": [
-                            {
-                                "emoji": "🎉",
-                                "user": {
-                                    "id": 2,
-                                    "email": "fidel.kutch@example.com",
-                                    "first_name": "Fidel",
-                                    "last_name": null,
-                                    "avatar_id": 3
-                                }
-                            },
-                            {
-                                "emoji": "❤️",
-                                "user": {
-                                    "id": 1,
-                                    "email": "anisio.tier@example.com",
-                                    "first_name": "Anisio",
-                                    "last_name": null,
-                                    "avatar_id": null
-                                }
-                            }
-                        ]
+                        "reaction_update": {
+                            "user_id": 2,
+                            "emoji": "🎉"
+                        }
                     }
                 },
                 "broadcast_as": "message.updated"

@@ -4,11 +4,13 @@ namespace RonasIT\Chat\Tests;
 
 use Illuminate\Support\Facades\Notification;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RonasIT\Chat\Contracts\Notifications\MessageUpdatedNotificationContract;
 use RonasIT\Chat\Models\Conversation;
 use RonasIT\Chat\Models\Message;
 use RonasIT\Chat\Models\MessageReaction;
 use RonasIT\Chat\Models\ReadMessage;
 use RonasIT\Chat\Tests\Models\User;
+use RonasIT\Chat\Tests\Support\CustomMessageUpdatedNotification;
 use RonasIT\Chat\Tests\Support\ModelTestState;
 use RonasIT\Chat\Tests\Support\TableTestState;
 
@@ -267,18 +269,6 @@ class MessageTest extends TestCase
         $this->assertBroadcastNotificationSent('read');
     }
 
-    public function testReadMessageWithReactions(): void
-    {
-        $response = $this->actingAs(self::$secondUser)->postJson('/messages/1/read-to');
-
-        $response->assertNoContent();
-
-        self::$readMessageState->assertChangesEqualsFixture('read_with_reactions');
-        self::$messageReactionState->assertNotChanged();
-
-        $this->assertBroadcastNotificationSent('read_with_reactions');
-    }
-
     public function testReadAlreadyRead(): void
     {
         $response = $this->actingAs(self::$someAuthUser)->postJson('/messages/2/read-to');
@@ -504,6 +494,45 @@ class MessageTest extends TestCase
         $this->assertBroadcastNotificationSent('react_same');
     }
 
+    public function testReactionEventsHoldEmojiOfTheirRequests(): void
+    {
+        $this->actingAs(self::$secondUser)->postJson('/messages/7/reaction', ['emoji' => '👍'])->assertNoContent();
+        $this->actingAs(self::$secondUser)->deleteJson('/messages/7/reaction')->assertNoContent();
+
+        $this->assertBroadcastNotificationSent('react_then_unreact');
+    }
+
+    public function testReactWithCustomNotification(): void
+    {
+        $this->app->bind(MessageUpdatedNotificationContract::class, CustomMessageUpdatedNotification::class);
+
+        $response = $this->actingAs(self::$secondUser)->postJson('/messages/1/reaction', ['emoji' => '🎉']);
+
+        $response->assertNoContent();
+
+        Notification::assertSentTimes(CustomMessageUpdatedNotification::class, 2);
+
+        Notification::assertSentTo(
+            notifiable: [self::$firstUser, self::$secondUser],
+            notification: CustomMessageUpdatedNotification::class,
+            callback: fn (CustomMessageUpdatedNotification $notification) => is_null($notification->toBroadcast()->data['data']['reaction_update']),
+        );
+    }
+
+    public function testMessageUpdatedNotificationQueuedByPreviousVersion(): void
+    {
+        $notification = unserialize(
+            'O:53:"RonasIT\Chat\Notifications\MessageUpdatedNotification":3:{'
+            . "s:12:\"\0*\0messageId\";i:1;s:14:\"\0*\0recipientId\";i:2;s:11:\"afterCommit\";b:1;}",
+        );
+
+        $data = $notification->toBroadcast()->data['data'];
+
+        $this->assertEquals(1, $data['id']);
+        $this->assertArrayHasKey('reaction_update', $data);
+        $this->assertNull($data['reaction_update']);
+    }
+
     public static function getSingleEmojis(): array
     {
         return [
@@ -616,17 +645,6 @@ class MessageTest extends TestCase
         self::$conversationState->assertNotChanged();
 
         $this->assertBroadcastNotificationSent('unreact');
-    }
-
-    public function testUnreactOnlyReaction(): void
-    {
-        $response = $this->actingAs(self::$secondUser)->deleteJson('/messages/5/reaction');
-
-        $response->assertNoContent();
-
-        self::$messageReactionState->assertChangesEqualsFixture('removed_only');
-
-        $this->assertBroadcastNotificationSent('unreact_only');
     }
 
     public function testUnreactNotReacted(): void

@@ -4,6 +4,8 @@
             "notification": {
                 "messageId": 1,
                 "recipientId": 1,
+                "updatedReactionUserId": 2,
+                "updatedReactionEmoji": null,
                 "connection": null,
                 "queue": null,
                 "messageGroup": null,
@@ -37,18 +39,10 @@
                             "last_name": null,
                             "avatar_id": null
                         },
-                        "reactions": [
-                            {
-                                "emoji": "❤️",
-                                "user": {
-                                    "id": 1,
-                                    "email": "anisio.tier@example.com",
-                                    "first_name": "Anisio",
-                                    "last_name": null,
-                                    "avatar_id": null
-                                }
-                            }
-                        ]
+                        "reaction_update": {
+                            "user_id": 2,
+                            "emoji": null
+                        }
                     }
                 },
                 "broadcast_as": "message.updated"
@@ -69,6 +63,8 @@
             "notification": {
                 "messageId": 1,
                 "recipientId": 2,
+                "updatedReactionUserId": 2,
+                "updatedReactionEmoji": null,
                 "connection": null,
                 "queue": null,
                 "messageGroup": null,
@@ -102,18 +98,10 @@
                             "last_name": null,
                             "avatar_id": null
                         },
-                        "reactions": [
-                            {
-                                "emoji": "❤️",
-                                "user": {
-                                    "id": 1,
-                                    "email": "anisio.tier@example.com",
-                                    "first_name": "Anisio",
-                                    "last_name": null,
-                                    "avatar_id": null
-                                }
-                            }
-                        ]
+                        "reaction_update": {
+                            "user_id": 2,
+                            "emoji": null
+                        }
                     }
                 },
                 "broadcast_as": "message.updated"

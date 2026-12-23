@@ -13,8 +13,9 @@ abstract class BaseNotification extends Notification implements NotificationCont
 {
     use Queueable;
 
+    // TODO: make the constructor properties of all notifications readonly after the minimum PHP version is raised to 8.4, on PHP 8.3 a queued notification cannot restore them https://www.php.net/manual/en/language.oop5.properties.php#language.oop5.properties.readonly-properties
     public function __construct(
-        protected readonly int $recipientId,
+        protected int $recipientId,
     ) {
         $this->afterCommit();
     }
