@@ -5,6 +5,7 @@ namespace RonasIT\Chat\Tests;
 use Illuminate\Support\Facades\Config;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RonasIT\Chat\Models\Conversation;
+use RonasIT\Chat\Models\MessageReaction;
 use RonasIT\Chat\Tests\Models\User;
 use RonasIT\Chat\Tests\Support\ModelTestState;
 use RonasIT\Chat\Tests\Support\TableTestState;
@@ -16,6 +17,7 @@ class ConversationTest extends TestCase
     protected static User $someAuthUser;
 
     protected static ModelTestState $conversationState;
+    protected static ModelTestState $messageReactionState;
     protected static TableTestState $conversationMemberState;
 
     public function setUp(): void
@@ -27,6 +29,7 @@ class ConversationTest extends TestCase
         self::$someAuthUser ??= User::find(3);
 
         self::$conversationState = new ModelTestState(Conversation::class);
+        self::$messageReactionState = new ModelTestState(MessageReaction::class);
         self::$conversationMemberState = new TableTestState('conversation_member');
     }
 
@@ -211,6 +214,7 @@ class ConversationTest extends TestCase
 
         self::$conversationState->assertChangesEqualsFixture('deleted');
         self::$conversationMemberState->assertChangesEqualsFixture('deleted');
+        self::$messageReactionState->assertChangesEqualsFixture('deleted');
     }
 
     public function testDeleteByRecipient()

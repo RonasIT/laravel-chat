@@ -18,6 +18,8 @@ interface MessageModelContract
 
     public function reads(): HasMany;
 
+    public function reactions(): HasMany;
+
     public function scopeWithIsRead(Builder $query): Builder;
 
     public function getIsReadAttribute();

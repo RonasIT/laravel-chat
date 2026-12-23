@@ -27,6 +27,7 @@ class MessageService extends EntityService implements MessageServiceContract
     public function __construct(
         protected readonly ConversationServiceContract $conversationService,
         protected readonly ReadMessageService $readMessageService,
+        protected readonly MessageReactionService $messageReactionService,
     ) {
         $this->setRepository(MessageRepository::class);
     }
@@ -88,6 +89,11 @@ class MessageService extends EntityService implements MessageServiceContract
             ->find($id);
 
         $this->conversationService->unpinMessage($message->conversation, $message->id);
+    }
+
+    public function react(int $id, string $emoji): void
+    {
+        $this->messageReactionService->set($id, Auth::id(), $emoji);
     }
 
     public function read(int $toID): void

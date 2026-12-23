@@ -7,6 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use RonasIT\Chat\Enums\ChatRouteActionEnum;
 use RonasIT\Chat\Models\Conversation;
 use RonasIT\Chat\Models\Message;
+use RonasIT\Chat\Models\MessageReaction;
 use RonasIT\Chat\Models\ReadMessage;
 use RonasIT\Chat\Tests\Models\User;
 use RonasIT\Chat\Tests\Support\Attributes\RegisterChatRoutes;
@@ -24,6 +25,7 @@ class MessageStaticTest extends TestCase
     protected static TableTestState $conversationMemberState;
     protected static ModelTestState $readMessageState;
     protected static TableTestState $pinnedMessageState;
+    protected static ModelTestState $messageReactionState;
 
     public function setUp(): void
     {
@@ -38,6 +40,7 @@ class MessageStaticTest extends TestCase
         self::$conversationMemberState = new TableTestState('conversation_member');
         self::$readMessageState = new ModelTestState(ReadMessage::class);
         self::$pinnedMessageState = new TableTestState('pinned_messages');
+        self::$messageReactionState = new ModelTestState(MessageReaction::class);
     }
 
     #[RegisterChatRoutes(ChatRouteActionEnum::MessagesSearch)]
@@ -566,5 +569,52 @@ class MessageStaticTest extends TestCase
         $response->assertNotFound();
 
         self::$pinnedMessageState->assertNotChanged();
+    }
+
+    #[RegisterChatRoutes(ChatRouteActionEnum::MessageReact)]
+    public function testEverythingDisabledExceptReact(): void
+    {
+        $responseSearch = $this->actingAs(self::$firstUser)->getJson('/conversations');
+        $responseGet = $this->actingAs(self::$firstUser)->getJson('/conversations/1');
+        $responseDelete = $this->actingAs(self::$firstUser)->deleteJson('/conversations/1');
+        $responseGetByUser = $this->actingAs(self::$firstUser)->getJson('/users/2/conversation');
+        $responseSearchMessages = $this->actingAs(self::$firstUser)->getJson('/messages');
+        $responseCreate = $this->actingAs(self::$firstUser)->postJson('/messages');
+        $responseRead = $this->actingAs(self::$firstUser)->postJson('/messages/1/read-to');
+        $responsePin = $this->actingAs(self::$firstUser)->postJson('/messages/1/pin');
+        $responseUnpin = $this->actingAs(self::$firstUser)->postJson('/messages/1/unpin');
+        $responseReact = $this->actingAs(self::$firstUser)->postJson('/messages/1/reaction', ['emoji' => '👍']);
+
+        $responseReact->assertNoContent();
+
+        $responseSearch->assertNotFound();
+        $responseGet->assertNotFound();
+        $responseDelete->assertNotFound();
+        $responseGetByUser->assertNotFound();
+        $responseSearchMessages->assertNotFound();
+        $responseCreate->assertNotFound();
+        $responseRead->assertNotFound();
+        $responsePin->assertNotFound();
+        $responseUnpin->assertNotFound();
+    }
+
+    #[RegisterChatRoutes(ChatRouteActionEnum::ConversationsSearch)]
+    public function testReactEndpointDisabled(): void
+    {
+        $response = $this->actingAs(self::$firstUser)->postJson('/messages/1/reaction', ['emoji' => '👍']);
+
+        $response->assertNotFound();
+
+        self::$messageReactionState->assertNotChanged();
+    }
+
+    #[RegisterChatRoutes]
+    public function testReactWithAllRoutesRegistered(): void
+    {
+        $response = $this->actingAs(self::$firstUser)->postJson('/messages/1/reaction', ['emoji' => '👍']);
+
+        $response->assertNoContent();
+
+        self::$messageReactionState->assertChangesEqualsFixture('created');
     }
 }
